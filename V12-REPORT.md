@@ -150,11 +150,15 @@ node makefun.mjs bundle --repo ~/workspace/makefun/news-image-20261126-v12 \
 296 lines kept, prompt + system prompt uploaded, MCP none. Only the
 usage-rows warning blocked it.)
 
-3. Re-check the bundle, then submit (from inside the kit):
+3. Re-check the bundle against the FINAL head commit, then submit
+(from inside the kit). The kit check above ran on 3f5f31c…; the only
+change since is this report file, but re-run check on the final HEAD
+to be safe. Submit the HEAD sha from `git rev-parse HEAD` at submit
+time (last verified HEAD: 9678e09aabcdf724e5fc2bc09edce7c206218fdc):
 ```
 node makefun.mjs submit --competition news-image-20261126 \
   --repo-url https://github.com/sixthin016/news-image-20261126-v12 \
-  --commit 3f5f31c0b27badd4c389017e423e675181c1c246 \
+  --commit <HEAD sha from git rev-parse HEAD> \
   --bundle ~/.makefun/bundle-news-image-20261126-v12.tar.gz \
   --keypair ~/workspace/makefun/makefun-keypair.json
 ```
@@ -165,7 +169,7 @@ HTTP 202 is NOT success.
 ## Submission (to be filled by the parent after step 3)
 
 - Repo: https://github.com/sixthin016/news-image-20261126-v12
-- Commit: 3f5f31c0b27badd4c389017e423e675181c1c246
+- Commit: <HEAD sha at submit time; last verified 9678e09aabcdf724e5fc2bc09edce7c206218fdc>
 - Submission ID: (pending)
 - Claim code: (pending)
 - Live score / rank: (pending — checked after submit)
