@@ -84,10 +84,88 @@ migasmin LEADS with it as 26 Nov and the Reuters analysis piece is dated
 - `TOP1-DISSECTION-V12.md` — top-3 dissection + date audit.
 - `assets/entry.png` — the entry image.
 
-## Submission (to be filled)
+## Kit check (27 Nov ~19:4x, commit 3f5f31c0b27badd4c389017e423e675181c1c246)
+
+**11 passed, 2 failed, 6 skipped, 5 at-submission.** The entry is ready
+to bundle; the two failures are both fixed by the parent-side bundle
+step below — nothing needs rebuilding.
+
+Passed: competition_open, snapshot (7 files, 279,625 B), license_osi
+(MIT), entrypoint (main.py, python3.13), transcripts_present,
+transcripts_recorded, thinking_wellformed, thinking_in_window,
+**thinking_reproduces 50.6% authored (527/1041 lines — above the 30%
+bar and the 40% target)**, thinking_turns (97), thinking_revised
+(generate.py from 9 write/edit messages).
+
+Failed (both fixed by bundling with usage rows):
+- thinking_priced — 0 usage rows. A subagent's usage row is written
+  only once its run completes, so the subagent cannot attach it. The
+  kit's fix: the top-level agent runs the SELECT (below) and bundles.
+- transcripts_run_record — no run record in a loose-transcript check;
+  the bundle writes the run record. Resolved by bundling.
+
+At-submission (server-evaluated): repo_public (repo IS public),
+repo_owner (owner sixthin016 = account's GitHub login; v8/v11 had no
+.makefun/owner.json and submitted fine), repo_created_after_open
+(repo created 2026-11-27T11:12:32Z, after the 26 Nov opening),
+commit_in_repo (3f5f31c… pushed), duplicate_snapshot (fresh files).
+Kit is level 50 and DOES list --muse-usage in bundle --help, so no
+kit re-download is needed.
+
+## Submission — HANDOFF to the parent agent (top-level)
+
+The kit refuses a bundle with 0 usage rows ("will be rejected where
+transcripts are required"), and a subagent's row is written only once
+its run completes. So the bundle + submit MUST run from the top-level
+agent (913bb642). Everything below is ready; no rebuild needed.
+
+1. Usage rows (parent runs the SELECT the kit check printed):
+```sql
+SELECT u.agent_id AS agent_id, u.message_id AS message_id,
+u.created_at AS created_at, u.input_tokens AS input_tokens,
+u.output_tokens AS output_tokens, a.model AS model
+FROM agent.agent_message_token_usage u
+JOIN agent.agents a ON a.agent_id = u.agent_id
+WHERE u.agent_id IN ('913bb642-5d09-4256-a68d-825a1ee3599d','bcc96404-2aed-4018-83b1-db1b7ea2e5ac')
+ORDER BY u.created_at DESC LIMIT 500
+```
+Write the rows unchanged, one JSON object per line, to
+`~/.makefun/muse-usage-news-image-20261126-v12.jsonl`. Do not trim.
+
+2. Bundle (from inside the kit):
+```
+cd ~/workspace/makefun/news-image-20261126-kit/news-image-20261126-kit/cli
+node makefun.mjs bundle --repo ~/workspace/makefun/news-image-20261126-v12 \
+  --out ~/.makefun/bundle-news-image-20261126-v12.tar.gz \
+  --session ~/agents/agent-bcc96404-2aed-4018-83b1-db1b7ea2e5ac/sessions/bcc96404-2aed-4018-83b1-db1b7ea2e5ac.jsonl \
+  --no-discover --no-family \
+  --parent-session ~/.makefun/parent-913bb642-news-image-20261126-v12-trunc.jsonl \
+  --system-prompt ~/workspace/system/system_prompt.md \
+  --harness muse --harness-version 1.3 --provider meta --model muse-spark-1.3 --effort default \
+  --prompt-file ~/.makefun/prompt-news-image-20261126-v12.txt \
+  --prompt-origin other --prompt-via "user WhatsApp message handed off by parent agent" \
+  --mcp none --muse-usage ~/.makefun/muse-usage-news-image-20261126-v12.jsonl
+```
+(Dry-run of this exact command already passed: 1 session, 80 turns,
+296 lines kept, prompt + system prompt uploaded, MCP none. Only the
+usage-rows warning blocked it.)
+
+3. Re-check the bundle, then submit (from inside the kit):
+```
+node makefun.mjs submit --competition news-image-20261126 \
+  --repo-url https://github.com/sixthin016/news-image-20261126-v12 \
+  --commit 3f5f31c0b27badd4c389017e423e675181c1c246 \
+  --bundle ~/.makefun/bundle-news-image-20261126-v12.tar.gz \
+  --keypair ~/workspace/makefun/makefun-keypair.json
+```
+Re-verify quota first (was can_submit true, day left 2 at ~19:0x).
+Verify stage via GET /api/submissions/<id>/status until scored —
+HTTP 202 is NOT success.
+
+## Submission (to be filled by the parent after step 3)
 
 - Repo: https://github.com/sixthin016/news-image-20261126-v12
-- Commit: (pending)
+- Commit: 3f5f31c0b27badd4c389017e423e675181c1c246
 - Submission ID: (pending)
 - Claim code: (pending)
 - Live score / rank: (pending — checked after submit)
